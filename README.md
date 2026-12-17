@@ -92,23 +92,47 @@ flowchart TD
 
 本项目是运行在 Linux 用户空间中的 C++/Qt 图形应用，内部模拟内存管理算法。课程目标无需修改 Linux 内核源码、编写内核模块或操作真实物理内存。Windows 原生环境使用 NT 内核，WSL2 则运行 Linux 内核。若准备以 WSL2 为最终演示环境，请向指导老师确认是否认可。
 
-### Ubuntu 安装依赖
+### Ubuntu 虚拟机完整启动步骤
+
+以下命令在 Ubuntu 桌面虚拟机的终端中执行。首次运行需要联网安装依赖。
+
+**1. 安装 Git、C++ 编译器、CMake、Qt 和中文字体。**
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake qt6-base-dev fonts-noto-cjk
+sudo apt install -y git build-essential cmake qt6-base-dev fonts-noto-cjk
 ```
 
-同时兼容 Qt 5.15，可将 `qt6-base-dev` 替换为 `qtbase5-dev`。有桌面的 Linux 环境可直接启动 GUI。
+同时兼容 Qt 5.15，可将 `qt6-base-dev` 替换为 `qtbase5-dev`。
+
+**2. 克隆仓库并进入项目目录。**
+
+```bash
+git clone https://github.com/shujiluanru/os_design.git memory_manager
+cd memory_manager
+```
+
+默认克隆的是公共 `main` 分支。开发个人模块时，先切换到对应功能分支，例如任务 1 执行 `git switch --track origin/feature/physical-memory`。如果已经克隆过项目，直接进入现有项目目录并更新对应分支。
+
+**3. 配置并编译完整应用。**
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
+```
+
+**4. 运行三个测试模块并启动图形界面。**
+
+```bash
 ctest --test-dir build --output-on-failure
 ./build/app/memory_manager
 ```
 
-采用 Windows 进行临时开发也可以使用 Qt Creator 的 MinGW/Qt 6 Kit 打开根目录 `CMakeLists.txt`。若用命令行构建，需要把匹配当前 Qt 版本的 C++ 编译器放入 PATH，并通过 `CMAKE_PREFIX_PATH` 指向 Qt 安装目录。最终验收建议在 Linux 环境重新构建和演示。
+编译完成的可执行文件位于 `build/app/memory_manager`。以后修改代码或拉取新提交后，在项目根目录重新执行 `cmake --build build --parallel`，即可再次启动。GUI 需要在具有图形桌面的 Linux 环境中运行。
+
+### Windows 临时开发与启动
+
+采用 Windows 进行临时开发时，可以使用 Qt Creator 的 MinGW/Qt 6 Kit 打开根目录 `CMakeLists.txt`，选择对应的 Kit 完成配置，点击构建并运行 `memory_manager` 目标。若用命令行构建，需要把匹配当前 Qt 版本的 C++ 编译器放入 PATH，并通过 `CMAKE_PREFIX_PATH` 指向 Qt 安装目录。构建成功后运行生成的 `memory_manager.exe`。最终验收建议在 Linux 环境重新构建和演示。
 
 ### 算法成员独立构建
 
