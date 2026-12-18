@@ -7,12 +7,13 @@
 
 namespace physical {
 
-using Size = std::uint64_t; // KiB
+using Size = std::uint64_t; // 统一分配单位为KiB
 
 enum class Mode { Fixed, Variable };
 enum class Fit { First, Best };
 enum class Result { Success, InvalidRequest, DuplicateProcess, NoSuitablePartition, ProcessNotFound };
 
+//分区结构，包含分区起始地址，大小，进程号和申请内存大小以及判断分区是否空闲方法
 struct Partition {
     Size start{};
     Size size{};
@@ -31,22 +32,20 @@ struct Statistics {
     Size internalFragmentation{};
     Size externalFragmentation{};
 };
-
+//内存类，定义接口
 class Memory {
 public:
     explicit Memory(Size capacity = 1024);
 
-    // These calls reset the simulation. Invalid sizes throw std::invalid_argument.
-    void configureFixed(const std::vector<Size>& sizes);
-    void configureVariable(Size capacity);
+    void configureFixed(const std::vector<Size>& sizes);//初始化固定分区
+    void configureVariable(Size capacity);//初始化可变分区
 
     Mode mode() const { return mode_; }
-    Result allocate(int pid, Size requested, Fit fit = Fit::First);
-    Result release(int pid);
+    Result allocate(int pid, Size requested, Fit fit = Fit::First);//分配内存
+    Result release(int pid);//回收内存
 
-    // Copies ordered by starting address. UI code never mutates the model's storage.
-    std::vector<Partition> snapshot() const;
-    Statistics statistics() const;
+    std::vector<Partition> snapshot() const;//获取分区布局
+    Statistics statistics() const;//计算内存统计数据
 
 private:
     struct FreeBlock {
@@ -57,8 +56,9 @@ private:
     Mode mode_{Mode::Variable};
     Size capacity_{};
     std::vector<Partition> fixed_;
-    std::list<FreeBlock> free_; // variable free list, sorted by address
+    std::list<FreeBlock> free_; 
     std::map<int, Partition> allocated_;
+    //使用了三种STL用于保存排序分区和根据pid查找分区
 };
 
-} // namespace physical
+} 
